@@ -1,0 +1,31 @@
+name: ci
+on: [pull_request]
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      platform: ${{ steps.f.outputs.platform }}
+      framework: ${{ steps.f.outputs.framework }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: f
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            platform: ['platform/**', 'deploy/**']
+            framework: ['framework/**', 'evals/**', 'AGENTS.md']
+  platform:
+    needs: changes
+    if: needs.changes.outputs.platform == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "build, unit and integration tests for platform/"
+  framework:
+    needs: changes
+    if: needs.changes.outputs.framework == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python platform/packages/config_loader/loader.py framework
+      - run: echo "golden-app evaluations in evals/"

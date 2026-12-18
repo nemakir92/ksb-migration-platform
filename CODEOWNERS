@@ -1,0 +1,7 @@
+# Approvals required per folder
+/platform/                          @ksb/platform-engineers
+/framework/agents/                  @ksb/framework-owners
+/framework/skills/                  @ksb/framework-owners
+/framework/security-profiles/       @ksb/security-owners
+/framework/design-systems/          @ksb/platform-admins
+/evals/                             @ksb/framework-owners

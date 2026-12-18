@@ -1,0 +1,45 @@
+openapi: 3.0.3
+info:
+  title: "{{APP_NAME}} API"
+  version: 0.1.0
+  description: "Source of truth: migration/contracts/openapi.yaml. The platform copies it here before each build."
+paths:
+  /api/me:
+    get:
+      operationId: getMe
+      summary: "The signed-in user and roles"
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '401': { $ref: '#/components/responses/Problem' }
+components:
+  responses:
+    Problem:
+      description: "Error as application/problem+json"
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Me:
+      type: object
+      required: [username, roles]
+      properties:
+        username: { type: string }
+        roles: { type: array, items: { type: string } }
+    Problem:
+      type: object
+      properties:
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        errors:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field: { type: string }
+              message: { type: string }

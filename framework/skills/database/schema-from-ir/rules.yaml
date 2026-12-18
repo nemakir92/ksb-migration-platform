@@ -1,0 +1,11 @@
+types:
+  String: varchar
+  Integer: integer
+  Long: bigint
+  Decimal: numeric(28,8)
+  Boolean: boolean
+  DateTime: timestamptz
+  Enumeration: varchar(200)
+associations:
+  Reference: foreign_key
+  ReferenceSet: join_table

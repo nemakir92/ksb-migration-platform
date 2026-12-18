@@ -1,0 +1,10 @@
+- id: KSB-AUTH-01
+  requirement: All users sign in through the KSB SAML identity provider. No local passwords.
+  level: must
+  stages: [target-architecture, backend, testing]
+  enforce:
+    architecture: decision "authentication = SAML via ksb-login"
+    code_skill: spring-saml-ksb
+    scan_rule: semgrep/ksb-no-local-password
+    test: "request without IdP session redirects to IdP"
+  evidence: [decision-record, test-report]

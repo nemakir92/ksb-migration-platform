@@ -1,0 +1,175 @@
+modules:
+  AccountManagement:
+    marketplace: true
+    microflows: 72
+    nanoflows: 1
+    pages: 14
+    java_actions: 0
+  Administration:
+    marketplace: true
+    microflows: 8
+    nanoflows: 0
+    pages: 9
+    java_actions: 0
+  Administrator:
+    marketplace: false
+    microflows: 4
+    nanoflows: 0
+    pages: 3
+    java_actions: 0
+  AppstoreExtensions:
+    marketplace: false
+    microflows: 0
+    nanoflows: 0
+    pages: 0
+    java_actions: 0
+  Atlas_Core:
+    marketplace: true
+    microflows: 1
+    nanoflows: 1
+    pages: 0
+    java_actions: 0
+  Atlas_Web_Content:
+    marketplace: true
+    microflows: 0
+    nanoflows: 2
+    pages: 0
+    java_actions: 0
+  Barcode:
+    marketplace: true
+    microflows: 2
+    nanoflows: 0
+    pages: 0
+    java_actions: 1
+  CSV:
+    marketplace: true
+    microflows: 1
+    nanoflows: 0
+    pages: 0
+    java_actions: 7
+  CommunityCommons:
+    marketplace: true
+    microflows: 4
+    nanoflows: 0
+    pages: 0
+    java_actions: 95
+  CustomDesign:
+    marketplace: false
+    microflows: 1
+    nanoflows: 0
+    pages: 0
+    java_actions: 0
+  DataWidgets:
+    marketplace: true
+    microflows: 0
+    nanoflows: 0
+    pages: 0
+    java_actions: 0
+  Design_System:
+    marketplace: true
+    microflows: 1
+    nanoflows: 0
+    pages: 0
+    java_actions: 0
+  Email_Connector:
+    marketplace: true
+    microflows: 135
+    nanoflows: 4
+    pages: 33
+    java_actions: 17
+  Encryption:
+    marketplace: true
+    microflows: 16
+    nanoflows: 0
+    pages: 9
+    java_actions: 6
+  EnergyManagement:
+    marketplace: false
+    microflows: 60
+    nanoflows: 0
+    pages: 21
+    java_actions: 0
+  FeedbackModule:
+    marketplace: true
+    microflows: 7
+    nanoflows: 12
+    pages: 6
+    java_actions: 2
+  FileUploader:
+    marketplace: true
+    microflows: 0
+    nanoflows: 4
+    pages: 0
+    java_actions: 0
+  GoogleAuthenticator:
+    marketplace: true
+    microflows: 4
+    nanoflows: 0
+    pages: 3
+    java_actions: 2
+  ImageCrop:
+    marketplace: true
+    microflows: 14
+    nanoflows: 0
+    pages: 5
+    java_actions: 5
+  KSB_EmailConnectorExtension:
+    marketplace: true
+    microflows: 67
+    nanoflows: 3
+    pages: 8
+    java_actions: 0
+  KSB_Login:
+    marketplace: true
+    microflows: 0
+    nanoflows: 7
+    pages: 2
+    java_actions: 0
+  KSB_PlatformManagementConnector:
+    marketplace: true
+    microflows: 7
+    nanoflows: 0
+    pages: 0
+    java_actions: 0
+  MasterData:
+    marketplace: false
+    microflows: 1
+    nanoflows: 0
+    pages: 4
+    java_actions: 0
+  MxModelReflection:
+    marketplace: true
+    microflows: 32
+    nanoflows: 0
+    pages: 15
+    java_actions: 7
+  NanoflowCommons:
+    marketplace: true
+    microflows: 0
+    nanoflows: 0
+    pages: 0
+    java_actions: 0
+  OQL:
+    marketplace: true
+    microflows: 8
+    nanoflows: 0
+    pages: 3
+    java_actions: 10
+  SAML20:
+    marketplace: true
+    microflows: 124
+    nanoflows: 0
+    pages: 24
+    java_actions: 15
+  UserCommons:
+    marketplace: true
+    microflows: 34
+    nanoflows: 3
+    pages: 8
+    java_actions: 9
+  WebActions:
+    marketplace: true
+    microflows: 0
+    nanoflows: 0
+    pages: 0
+    java_actions: 0

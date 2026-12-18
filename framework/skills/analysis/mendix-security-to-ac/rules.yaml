@@ -1,0 +1,8 @@
+# Access rule → acceptance criteria templates
+- when: xpath_contains_current_user
+  generate:
+    - "Given a {entity} I am not linked to, it does not appear in the {entity} list"
+    - "And GET /api/{entities}/{id} returns 404"
+- when: role_has_no_read
+  generate:
+    - "Given role {role}, the {entity} screens are not reachable"

@@ -1,0 +1,7 @@
+patterns:
+  - xpath: "[{path} = '[%CurrentUser%]']"
+    jpa: "cb.equal(join({path}).get('account'), currentUser())"
+  - xpath: "[{attr} != '{value}']"
+    jpa: "cb.notEqual(root.get('{attr}'), {Enum}.{value})"
+  - xpath: "[not({path})]"
+    jpa: "cb.isEmpty(root.get('{path}'))"

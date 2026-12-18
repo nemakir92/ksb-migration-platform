@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: {{ARTIFACT}}
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/{{DB_NAME}}}
+    username: ${DB_USER:app}
+    password: ${DB_PASSWORD:app}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # the schema comes only from Flyway migrations
+  flyway:
+    enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+app:
+  security:
+    # Development users only. Production sign-in (SAML/OIDC) replaces these. Roles = Mendix user roles.
+    dev-users:
+      - username: admin
+        password: admin
+        roles: [Administrator]
+      - username: user
+        password: user
+        roles: [User]

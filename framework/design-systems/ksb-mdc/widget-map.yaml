@@ -1,0 +1,12 @@
+# Mendix widget → KSB MDC Design System component
+design_system: ksb-mdc
+version: 1
+map:
+  com.mendix.widget.web.Datagrid: { component: null, strategy: build-from-tokens, note: "no table component" }
+  com.mendix.widget.web.Combobox: { component: TextField, props: { autocomplete: true } }
+  Charts.PieChart: { component: DoughnutChart }
+  Charts.BarChart: { component: BarChart }
+  Badge: { component: Chip }
+  Forms.ActionButton: { component: Button }
+  Forms.TextBox: { component: TextField }
+  RichText: { component: null, strategy: question }

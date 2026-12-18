@@ -1,0 +1,20 @@
+/* KSB MDC design tokens (the project's design system replaces or extends these). */
+:root {
+  --ksb-blue: #0066b3;
+  --ksb-blue-dark: #003674;
+  --text: #1f2a37;
+  --muted: #5b6878;
+  --surface: #ffffff;
+  --background: #f5f7fa;
+  --divider: #dfe3e8;
+  --danger: #c62828;
+  --radius: 6px;
+  font-family: Roboto, 'Segoe UI', Arial, sans-serif;
+  color: var(--text);
+  background: var(--background);
+}
+body { margin: 0; }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 24px; background: var(--ksb-blue-dark); color: #fff; }
+.brand { font-weight: 500; }
+.content { max-width: 1200px; margin: 0 auto; padding: 24px; }
+.field-error { color: var(--danger); font-size: 0.85em; }

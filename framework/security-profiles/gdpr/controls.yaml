@@ -1,0 +1,5 @@
+- id: GDPR-01
+  requirement: Every column holding personal data is classified in the data dictionary.
+  level: must
+  stages: [database, documentation]
+  enforce: { test: "data dictionary has a classification for every column" }

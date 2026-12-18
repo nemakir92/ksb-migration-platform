@@ -1,0 +1,6 @@
+.venv/
+workspace/
+__pycache__/
+*.pyc
+platform/web/node_modules/
+.DS_Store
