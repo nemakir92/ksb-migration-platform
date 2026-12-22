@@ -3,6 +3,8 @@ import { api, Settings } from '../api'
 import { Page, providerLabel, useApp } from '../components/Shell'
 import { ErrorNote, Icon } from '../components/ui'
 
+import Usage from './Usage'
+
 export default function Admin() {
   const { reloadSettings } = useApp()
   const [s, setS] = useState<Settings | null>(null)
@@ -27,7 +29,7 @@ export default function Admin() {
     <ErrorNote error={err} />
     {msg && <div className="alert ok"><Icon name="check_circle" color="var(--ok)" />{msg}</div>}
     <section className="card">
-      <div className="tabs" role="tablist">{[['brand', 'Branding'], ['agents', 'AI provider'], ['version', 'Version']].map(([k, l]) =>
+      <div className="tabs" role="tablist">{[['brand', 'Branding'], ['agents', 'AI provider'], ['usage', 'Usage'], ['version', 'Version']].map(([k, l]) =>
         <button key={k} role="tab" aria-selected={tab === k} className={'tab' + (tab === k ? ' on' : '')} onClick={() => setTab(k)}>{l}</button>)}</div>
       <div className="card-body" style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 720 }}>
         {tab === 'brand' && <>
@@ -67,6 +69,7 @@ export default function Admin() {
           <label className="field">Stage time limit (minutes)<input type="text" value={s.stage_timeout_minutes} onChange={e => setS({ ...s, stage_timeout_minutes: e.target.value })}
             onBlur={() => save({ stage_timeout_minutes: s.stage_timeout_minutes })} /></label>
         </>}
+        {tab === 'usage' && <Usage />}
         {tab === 'version' && <>
           <div><strong>Platform v{s.version}</strong></div>
           <span className="muted">Update by pulling the new release of the repository and restarting. Projects keep the framework files they ran with in their git history.</span>

@@ -47,6 +47,10 @@ with _lock:
             _con.execute(f"ALTER TABLE runs ADD COLUMN {_c} INTEGER")
     if "attention" not in _cols:
         _con.execute("ALTER TABLE runs ADD COLUMN attention TEXT")
+    _con.execute("""CREATE TABLE IF NOT EXISTS usage (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, project_id TEXT, run_id INTEGER, stage INTEGER, scope TEXT,
+        agent TEXT, model TEXT, tokens_in INTEGER, tokens_cached INTEGER, tokens_out INTEGER,
+        cost_usd REAL, at TEXT, backfilled INTEGER DEFAULT 0)""")
     _qcols = {r[1] for r in _con.execute("PRAGMA table_info(questions)")}
     for _c in ("recommendation", "options", "rationale"):
         if _c not in _qcols:

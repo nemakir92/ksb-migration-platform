@@ -12,11 +12,12 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import build_check, skeleton, runner, db, framework, orchestrator, projects, setup_check
+from . import build_check, skeleton, usage, runner, db, framework, orchestrator, projects, setup_check
 from .config import PLATFORM_VERSION, WEB_DIST
 
 app = FastAPI(title="KSB Migration Platform", version=PLATFORM_VERSION)
 orchestrator.recover_after_restart()
+usage.backfill()
 
 
 def _err(e, code=400):
@@ -46,6 +47,7 @@ class SettingsIn(BaseModel):
     model_override: str | None = None
     stage_timeout_minutes: str | None = None
     effort: str | None = None
+    idle_timeout_minutes: str | None = None
     approval_mode: str | None = None
     anthropic_api_key: str | None = None
 
@@ -182,6 +184,18 @@ def stories(pid: str):
         return f.is_file() and f.suffix in (".yaml", ".yml", ".md") and not stem.startswith(("readme", "index", "coverage", "_"))
     files = [f for f in sorted(d.rglob("*")) if is_story(f)]
     return [_story(f) for f in files]
+
+
+@app.get("/api/admin/usage")
+def usage_summary(days: int | None = None, project: str | None = None):
+    return usage.summary(days, project)
+
+
+@app.get("/api/admin/usage.csv")
+def usage_csv(days: int | None = None, project: str | None = None):
+    from fastapi.responses import Response
+    return Response(usage.to_csv(days, project), media_type="text/csv",
+                    headers={"Content-Disposition": "attachment; filename=token-usage.csv"})
 
 
 @app.post("/api/projects/{pid}/restart-build")

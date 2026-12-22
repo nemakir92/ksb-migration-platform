@@ -1,4 +1,4 @@
-# KSB Migration Platform · v0.2.2
+# KSB Migration Platform · v0.2.4
 
 Agentic platform that migrates Mendix apps to React + Spring Boot + PostgreSQL.
 One project per Mendix app. Agents and skills are Markdown files in `framework/`.
@@ -99,6 +99,17 @@ Agents run on your Claude subscription, so its 5-hour and weekly limits apply. W
 limit, the stage is marked as paused by the usage limit (not as an error), and the platform continues by itself
 shortly after the reset time Claude reports (or after 30 minutes if none is given). If the platform was restarted
 in between, press **Continue**.
+
+### Stalled runs
+A watchdog stops an agent run that stays silent for 20 minutes (setting `idle_timeout_minutes`) or runs past the
+stage time limit (`stage_timeout_minutes`, 60), and tries once more automatically. The board shows how long the
+current step has been running.
+
+### Token usage
+**Platform admin → Usage** shows tokens per project (stacked by agent), per agent and per day, with totals for new
+input, cache and output, Claude Code's cost estimate at API prices (not billed on a subscription; it shows relative
+effort), a table view and a CSV export. Filter by period and project. Every agent call, including the build fixer,
+is recorded separately; runs from before v0.2.3 are taken over once from the stage history.
 
 ### Keeping token use down
 - **Compact model.** Stage 0 writes `migration/ir/` as compact YAML (about 3% of the raw model: defaults, layout and

@@ -74,11 +74,11 @@ def slices(pid):
         per = {n: (runs.get((n, sid)) or {}).get("status", "not_started") for n in SLICE_STAGES}
         done = per[REVIEW] == "approved"
         current = next((n for n in SLICE_STAGES if per[n] != "approved"), None)
-        last = db.one("SELECT id, stage, status, attention, error, revision_comment FROM runs WHERE project_id=? AND scope=? "
+        last = db.one("SELECT id, stage, status, attention, error, revision_comment, started_at FROM runs WHERE project_id=? AND scope=? "
                       "ORDER BY id DESC LIMIT 1", pid, sid)
         activity = None
         if last and not done:
-            activity = {"stage": last["stage"], "status": last["status"], "run_id": last["id"],
+            activity = {"stage": last["stage"], "status": last["status"], "run_id": last["id"], "started_at": last["started_at"],
                         "attention": (last["error"] if last["status"] == "failed" else last["attention"])
                         if last["status"] in ("awaiting_approval", "failed", "escalated") else None,
                         "fixing": (last["revision_comment"] or "").startswith(COORD)}
@@ -180,7 +180,13 @@ def _execute(project, stage, scope, run_id, revision_comment, log_path, key, res
             follow = None
     except Exception as e:  # noqa: BLE001
         wait = usage_limit_wait(str(e))
-        if wait is not None:
+        stalled = isinstance(e, runner.Stalled)
+        if stalled and _stall_retries(pid, stage, scope) < 1:
+            log(str(e) + " Trying again automatically.")
+            db.exec_("UPDATE runs SET status='failed', finished_at=?, error=? WHERE id=?", db.now(),
+                     str(e) + " The platform tried again automatically.", run_id)
+            _schedule_resume(pid, stage, scope, 5)
+        elif wait is not None:
             when = time.strftime("%H:%M", time.localtime(time.time() + wait))
             msg = (f"Your Claude usage limit was reached. The platform continues automatically at about {when} "
                    "(or press Continue / Run again once your limit has reset). No work was lost.")
@@ -230,6 +236,14 @@ def usage_limit_wait(text):
             target += _dt.timedelta(days=1)
         return int((target - now).total_seconds()) + 120  # a little after the reset
     return 30 * 60  # no reset time given: try again in 30 minutes
+
+
+def _stall_retries(pid, stage, scope):
+    """Automatic retries after a stall since the stage last succeeded (one retry, then a person decides)."""
+    ok = db.one("SELECT COALESCE(MAX(id), 0) AS id FROM runs WHERE project_id=? AND stage=? AND scope=? AND status IN "
+                "('approved','awaiting_approval')", pid, stage, scope)["id"]
+    return db.one("SELECT COUNT(*) AS n FROM runs WHERE project_id=? AND stage=? AND scope=? AND id>? AND error LIKE ?",
+                  pid, stage, scope, ok, "%tried again automatically%")["n"]
 
 
 def _schedule_resume(pid, stage, scope, wait):

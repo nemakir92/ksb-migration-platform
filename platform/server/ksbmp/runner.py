@@ -10,6 +10,7 @@ model-facing text is ever placed on a command line. Writes are limited with
 permission rules to the agent's declared output paths.
 """
 import json
+import threading
 import re
 import os
 import shutil
@@ -346,18 +347,53 @@ def run_agent(project, agent, scope, revision_comment, log, run_id, resume_sessi
         log(f"BLOCKED by permissions: {d.get('tool_name')} {inp.get('file_path') or inp.get('command') or inp.get('path') or ''}")
     u = _usage(result)
     log(f"Tokens: {u['in']:,} input, {u['cached']:,} read from cache, {u['out']:,} output")
+    from . import usage as _usage_store
+    _usage_store.record(project["id"], run_id, agent.get("stage"), scope, agent["id"], model, u, result.get("total_cost_usd"))
     return {"summary": result.get("result") or "", "session_id": result.get("session_id"),
             "cost_usd": result.get("total_cost_usd"), "usage": u, "denials": denials}
 
 
+class Stalled(RuntimeError):
+    """Claude Code produced no output for too long, or ran past the stage time limit; the process was stopped."""
+
+
 def _invoke(cmd, prompt, pdir, env, log, timeout):
-    """Run one Claude Code process; the prompt goes in on stdin. Returns (result event, stderr)."""
+    """Run one Claude Code process; the prompt goes in on stdin. Returns (result event, stderr).
+
+    A watchdog stops the process when it runs past `timeout` or stays silent for the idle limit, so a hung tool or
+    network stall can't keep a stage "running" forever. stderr is drained continuously so a full pipe can't block it.
+    """
+    idle_limit = int(float(db.get_settings().get("idle_timeout_minutes") or 20) * 60)
     proc = subprocess.Popen(cmd, cwd=pdir, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                             text=True, encoding="utf-8", errors="replace", env=env)
     proc.stdin.write(prompt)
     proc.stdin.close()
-    result, start = None, time.time()
+    start = time.time()
+    state = {"last": start, "why": None}
+    err_lines = []
+
+    def drain_err():
+        for l in proc.stderr:
+            err_lines.append(l)
+            state["last"] = time.time()
+
+    def watchdog():
+        while proc.poll() is None:
+            now = time.time()
+            if now - start > timeout:
+                state["why"] = f"ran past the stage time limit ({timeout // 60} minutes)"
+            elif now - state["last"] > idle_limit:
+                state["why"] = f"produced no output for {idle_limit // 60} minutes"
+            if state["why"]:
+                proc.kill()
+                return
+            time.sleep(5)
+
+    threading.Thread(target=drain_err, daemon=True).start()
+    threading.Thread(target=watchdog, daemon=True).start()
+    result = None
     for line in proc.stdout:
+        state["last"] = time.time()
         line = line.strip()
         if not line:
             continue
@@ -369,13 +405,12 @@ def _invoke(cmd, prompt, pdir, env, log, timeout):
         _log_event(ev, log)
         if ev.get("type") == "result":
             result = ev
-        if time.time() - start > timeout:
-            proc.kill()
-            raise RuntimeError(f"Timed out after {timeout // 60} minutes")
     proc.wait()
-    err = proc.stderr.read()
+    err = "".join(err_lines)
     if err.strip():
         log("stderr: " + err.strip()[:2000])
+    if state["why"] and not result:
+        raise Stalled(f"Claude Code was stopped: it {state['why']}.")
     return result, err
 
 
@@ -439,6 +474,8 @@ def run_fixer(project, scope, stage, failure, log, run_id, attempt, resume_sessi
         log(f"BLOCKED by permissions: {d.get('tool_name')} {inp.get('file_path') or inp.get('command') or ''}")
     u = _usage(result)
     log(f"Build fixer tokens: {u['in']:,} input, {u['cached']:,} cached, {u['out']:,} output")
+    from . import usage as _usage_store
+    _usage_store.record(project["id"], run_id or None, stage, scope, "build-fixer", model, u, result.get("total_cost_usd"))
     return {"summary": result.get("result") or "", "session_id": result.get("session_id"), "usage": u}
 
 

@@ -6,6 +6,7 @@ import StagePanel from './StagePanel'
 import { useProject } from './useProject'
 
 const short = (t?: string | null) => { if (!t) return ''; const l = t.split('\n')[0].replace(/\s*Full output:.*$/, ''); return l.length > 160 ? l.slice(0, 157) + '…' : l }
+const since = (iso?: string) => { if (!iso) return ''; const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min` }
 const WHAT: Record<number, string> = { 7: 'developing (database, backend, frontend, tests)', 8: 'verifying: build, tests, story coverage', 9: 'reviewing' }
 
 export default function Development() {
@@ -86,7 +87,7 @@ export default function Development() {
         const color = s.done ? 'var(--ok)' : needsYou ? 'var(--warn)' : s.locked ? 'var(--text-muted)' : 'var(--text-accent)'
         const status = s.done ? 'Done'
           : needsYou ? `Needs you: ${short(act!.attention) || (act!.status === 'failed' ? 'the agent run failed' : 'waiting for approval')}`
-          : working ? (act!.fixing ? `Fixing what verification or review found · ${WHAT[act!.stage]}` : WHAT[act!.stage] ? WHAT[act!.stage][0].toUpperCase() + WHAT[act!.stage].slice(1) : 'Working')
+          : working ? (act!.fixing ? `Fixing what verification or review found · ${WHAT[act!.stage]}` : WHAT[act!.stage] ? WHAT[act!.stage][0].toUpperCase() + WHAT[act!.stage].slice(1) : 'Working') + (act!.started_at ? ` · running ${since(act!.started_at)}` : '')
           : act ? 'Paused: nothing is running. Press Continue to pick up where it stopped.' : s.locked ? `Waiting for ${s.depends_on.join(', ')}` : 'Ready'
         const showStories = working || needsYou || !!expanded[s.id]
         return <div key={s.id} className="list-row" style={{ flexWrap: 'wrap', background: working || needsYou ? 'var(--surface-selected)' : undefined }}>

@@ -26,7 +26,7 @@ export type Run = {
 }
 export type Stage = { stage: number; title: string; agent: string; approver_role: string; per_slice: boolean; status: string; run: Run | null }
 export type Slice = { id: string; title: string; stories: string[];
-  activity?: { stage: number; status: string; run_id: number; attention: string | null; fixing: boolean } | null; depends_on: string[]; stages: Record<string, string>; done: boolean; locked: boolean; current_stage: number | null; current_status: string }
+  activity?: { stage: number; status: string; run_id: number; attention: string | null; fixing: boolean; started_at?: string } | null; depends_on: string[]; stages: Record<string, string>; done: boolean; locked: boolean; current_stage: number | null; current_status: string }
 export type Question = { id: number; project_id: string; run_id: number; text: string; status: string; answer: string | null; project_name?: string
   recommendation: string | null; options: string | null; rationale: string | null }
 export type Project = {
