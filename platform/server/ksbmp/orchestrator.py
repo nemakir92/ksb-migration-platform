@@ -5,6 +5,7 @@ Per slice (plan/slices.yaml): 7 develop (slice developer agent), 8 verify (platf
 Stages 10–12 (release) run once per project after the slices are done.
 """
 import json
+import time
 import os
 import re
 import threading
@@ -178,9 +179,19 @@ def _execute(project, stage, scope, run_id, revision_comment, log_path, key, res
                      f"The coordinator hit an error ({e}). Press Approve to move on, or Request changes.", run_id)
             follow = None
     except Exception as e:  # noqa: BLE001
-        log("FAILED: " + str(e))
-        log(traceback.format_exc()[-3000:])
-        db.exec_("UPDATE runs SET status='failed', finished_at=?, error=? WHERE id=?", db.now(), str(e)[:2000], run_id)
+        wait = usage_limit_wait(str(e))
+        if wait is not None:
+            when = time.strftime("%H:%M", time.localtime(time.time() + wait))
+            msg = (f"Your Claude usage limit was reached. The platform continues automatically at about {when} "
+                   "(or press Continue / Run again once your limit has reset). No work was lost.")
+            log("Usage limit reached: " + str(e)[:300])
+            log(f"Will continue automatically in {wait // 60} minutes.")
+            db.exec_("UPDATE runs SET status='failed', finished_at=?, error=? WHERE id=?", db.now(), msg, run_id)
+            _schedule_resume(pid, stage, scope, wait)
+        else:
+            log("FAILED: " + str(e))
+            log(traceback.format_exc()[-3000:])
+            db.exec_("UPDATE runs SET status='failed', finished_at=?, error=? WHERE id=?", db.now(), str(e)[:2000], run_id)
     finally:
         with _rlock:
             _running.discard(key)
@@ -192,6 +203,48 @@ def _execute(project, stage, scope, run_id, revision_comment, log_path, key, res
             log(traceback.format_exc()[-2000:])
             db.exec_("UPDATE runs SET attention=? WHERE id=? AND status='awaiting_approval'",
                      f"The coordinator could not continue ({e}). Press Approve to move on, or Request changes.", run_id)
+
+
+LIMIT_RE = re.compile(r"(hit your (\d+-hour|weekly|usage) limit|usage limit|rate limit|out of usage credits|limit reached)", re.I)
+
+
+def usage_limit_wait(text):
+    """Seconds to wait when Claude Code stopped because of the account's usage limit; None for other errors."""
+    if not LIMIT_RE.search(text or ""):
+        return None
+    m = re.search(r"resets\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*\(?(UTC)?\)?", text, re.I)
+    if m:
+        import datetime as _dt
+        h, mi = int(m.group(1)), int(m.group(2) or 0)
+        ap = (m.group(3) or "").lower()
+        if ap == "pm" and h != 12:
+            h += 12
+        if ap == "am" and h == 12:
+            h = 0
+        now = _dt.datetime.now(_dt.timezone.utc)
+        target = now.replace(hour=h, minute=mi, second=0, microsecond=0)
+        if m.group(4) is None:  # no zone given: the message is in this machine's local time
+            target = _dt.datetime.now().astimezone().replace(hour=h, minute=mi, second=0, microsecond=0)
+            now = _dt.datetime.now().astimezone()
+        if target <= now:
+            target += _dt.timedelta(days=1)
+        return int((target - now).total_seconds()) + 120  # a little after the reset
+    return 30 * 60  # no reset time given: try again in 30 minutes
+
+
+def _schedule_resume(pid, stage, scope, wait):
+    """Continue the stopped stage after the usage limit resets (lost if the platform is restarted; Continue still works)."""
+    def resume():
+        try:
+            if scope == "project":
+                start_stage(pid, stage, "project")
+            else:
+                continue_slice(pid, scope)
+        except Exception:  # noqa: BLE001
+            pass
+    t = threading.Timer(wait, resume)
+    t.daemon = True
+    t.start()
 
 
 COORD = "[coordinator] "

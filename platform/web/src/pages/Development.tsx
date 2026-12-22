@@ -28,10 +28,17 @@ export default function Development() {
     setErr(null)
     try { await api.post(`/api/projects/${pid}/slices/${encodeURIComponent(s.id)}/develop`) } catch (e) { setErr((e as Error).message) }
   }
+  const [appUrl, setAppUrl] = useState<string | null>(null)
   const runApp = async () => {
-    setErr(null); setRunMsg('Starting the app with docker compose…')
-    try { const r = await api.post<{ url: string }>(`/api/projects/${pid}/run-app`); setRunMsg(`Running. Open ${r.url}`) }
-    catch (e) { setRunMsg(null); setErr((e as Error).message) }
+    // open the tab now (inside the click), so the browser doesn't block it as a pop-up; point it at the app later
+    const tab = window.open('', '_blank')
+    if (tab) tab.document.write('<p style="font-family:sans-serif">Starting the app with docker compose… the first build takes a few minutes.</p>')
+    setErr(null); setAppUrl(null); setRunMsg('Starting the app with docker compose… the first build takes a few minutes.')
+    try {
+      const r = await api.post<{ url: string }>(`/api/projects/${pid}/run-app`)
+      setRunMsg('Running.'); setAppUrl(r.url)
+      if (tab && !tab.closed) tab.location.href = r.url
+    } catch (e) { setRunMsg(null); setErr((e as Error).message); if (tab && !tab.closed) tab.close() }
   }
   const stageInfo = (n: number): Stage => p.stages!.find(s => s.stage === n)!
   const byId = Object.fromEntries(stories.map(st => [st.id, st]))
@@ -60,7 +67,7 @@ export default function Development() {
       {planned && <button className="btn text" onClick={restart} title="Start the build phase again from the platform skeleton"><Icon name="restart_alt" />Restart build phase</button>}
     </div>
     <ErrorNote error={err} />
-    {runMsg && <div className="alert ok"><Icon name="check_circle" color="var(--ok)" />{runMsg}</div>}
+    {runMsg && <div className="alert ok"><Icon name="check_circle" color="var(--ok)" />{runMsg}{appUrl && <> <a href={appUrl} target="_blank" rel="noreferrer">Open {appUrl}</a> (sign in: admin/admin or user/user)</>}</div>}
     {p.legacy_build && <div className="alert warn"><Icon name="update" color="var(--warn)" />
       <span className="grow">This project's slices were built with the previous build pipeline (version 0.1). Press <strong>Restart build phase</strong>: your approved stories and plan stay, the old code is archived, and the slices are rebuilt from the platform skeleton.</span>
       <button className="btn small" onClick={restart}>Restart build phase</button></div>}

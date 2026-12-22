@@ -1,4 +1,4 @@
-# KSB Migration Platform · v0.2.1
+# KSB Migration Platform · v0.2.2
 
 Agentic platform that migrates Mendix apps to React + Spring Boot + PostgreSQL.
 One project per Mendix app. Agents and skills are Markdown files in `framework/`.
@@ -93,6 +93,12 @@ claude -p --output-format stream-json --permission-mode dontAsk --model <agent m
 The prompt goes in on stdin. An agent can write only to the folders its Markdown file declares. The slice developer
 and the build fixer may also run `mvn`/`npm`/`node`/`java`; **Setup check → Test Claude Code** verifies that your
 Claude Code settings allow that. Full agent logs are kept in `workspace/projects/<id>/logs/`.
+
+### When your Claude usage limit is reached
+Agents run on your Claude subscription, so its 5-hour and weekly limits apply. When Claude Code stops because of a
+limit, the stage is marked as paused by the usage limit (not as an error), and the platform continues by itself
+shortly after the reset time Claude reports (or after 30 minutes if none is given). If the platform was restarted
+in between, press **Continue**.
 
 ### Keeping token use down
 - **Compact model.** Stage 0 writes `migration/ir/` as compact YAML (about 3% of the raw model: defaults, layout and
