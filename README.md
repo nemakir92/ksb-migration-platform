@@ -1,4 +1,4 @@
-# KSB Migration Platform · v0.2.4
+# KSB Migration Platform · v0.2.5
 
 Agentic platform that migrates Mendix apps to React + Spring Boot + PostgreSQL.
 One project per Mendix app. Agents and skills are Markdown files in `framework/`.
@@ -145,6 +145,7 @@ Validate the framework after editing agents or skills: `python platform/packages
 (Agents & skills → **Reload** picks up changes without restarting.)
 
 Change the UI: `cd platform/web && npm install && npm run dev` (proxies to the running server), then `npm run build`.
+After UI changes, check every page renders without errors: `python platform/web/tests/smoke_pages.py http://localhost:8765 <project-id>`.
 
 ## 6. Not in v0.2 yet
 

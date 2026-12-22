@@ -17,6 +17,7 @@ export default function Development() {
   const [stories, setStories] = useState<Story[]>([])
   const [backlog, setBacklog] = useState<{ title: string; severity?: string; fix?: string; from?: string }[]>([])
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
+  const [appUrl, setAppUrl] = useState<string | null>(null)
   const planned0 = p?.stages?.find(s => s.stage === 4)?.status
   useEffect(() => { if (pid) api.get<Story[]>(`/api/projects/${pid}/stories`).then(setStories).catch(() => setStories([])) }, [pid, planned0])
   const doneCount = p?.slices?.filter(s => s.done).length ?? 0
@@ -29,7 +30,6 @@ export default function Development() {
     setErr(null)
     try { await api.post(`/api/projects/${pid}/slices/${encodeURIComponent(s.id)}/develop`) } catch (e) { setErr((e as Error).message) }
   }
-  const [appUrl, setAppUrl] = useState<string | null>(null)
   const runApp = async () => {
     // open the tab now (inside the click), so the browser doesn't block it as a pop-up; point it at the app later
     const tab = window.open('', '_blank')
